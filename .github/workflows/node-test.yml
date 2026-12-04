@@ -1,7 +1,7 @@
+```yaml
+name: Deploy NodeTestServer to AWS EC2
 
-name: Deploy Node.js App to AWS EC2
-
-"on":
+on:
   push:
     branches:
       - main
@@ -15,7 +15,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Connect SSH and Deploy Docker
+      - name: Deploy on EC2
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -24,25 +24,26 @@ jobs:
           script: |
             set -e
 
-            cd /home/ec2-user/instapilot
+            cd /home/ec2-user/NodeTestServer
 
             echo "Pulling latest code..."
             git pull origin main
 
             echo "Building Docker image..."
-            sudo docker build -t instapilot-app:latest .
+            sudo docker build -t nodetestserver:latest .
 
             echo "Stopping old container..."
-            sudo docker rm -f instapilot-app || true
+            sudo docker rm -f nodetestserver || true
 
             echo "Starting new container..."
             sudo docker run -d \
-              --name instapilot-app \
+              --name nodetestserver \
               --restart unless-stopped \
               -p 3000:3000 \
-              instapilot-app:latest
+              nodetestserver:latest
 
             echo "Checking container..."
             sudo docker ps
 
             echo "Deployment successful!"
+```
