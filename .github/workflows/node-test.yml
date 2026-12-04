@@ -1,11 +1,10 @@
-```yaml
+
 name: Deploy Node.js App to AWS EC2
 
-on:
+"on":
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 jobs:
@@ -15,16 +14,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Check Node and NPM
-        run: |
-          node --version
-          npm --version
 
       - name: Connect SSH and Deploy Docker
         uses: appleboy/ssh-action@v1.2.2
@@ -57,4 +46,3 @@ jobs:
             sudo docker ps
 
             echo "Deployment successful!"
-```
