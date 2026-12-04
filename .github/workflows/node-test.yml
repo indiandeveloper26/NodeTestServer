@@ -1,0 +1,60 @@
+```yaml
+name: Deploy Node.js App to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Node and NPM
+        run: |
+          node --version
+          npm --version
+
+      - name: Connect SSH and Deploy Docker
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+
+            cd /home/ec2-user/instapilot
+
+            echo "Pulling latest code..."
+            git pull origin main
+
+            echo "Building Docker image..."
+            sudo docker build -t instapilot-app:latest .
+
+            echo "Stopping old container..."
+            sudo docker rm -f instapilot-app || true
+
+            echo "Starting new container..."
+            sudo docker run -d \
+              --name instapilot-app \
+              --restart unless-stopped \
+              -p 3000:3000 \
+              instapilot-app:latest
+
+            echo "Checking container..."
+            sudo docker ps
+
+            echo "Deployment successful!"
+```
