@@ -37,7 +37,7 @@ app.get("/api/health", (req, res) => {
 app.get("/api/users", (req, res) => {
     res.status(200).json({
         success: true,
-        message: "Dummy users API working",
+        message: "Dummy users API workingg",
         users: [],
     });
 });
