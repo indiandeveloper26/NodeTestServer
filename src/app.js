@@ -20,7 +20,7 @@ connectDB()
 app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
-        message: "Node.js Express server is runfsdfning!",
+        message: "Node.js Express server is runfsdfning!  v1.0.0",
     });
 });
 
